@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_fields.html" import draw_field %}
+{% set heading = 'Добавление книги' if creating else 'Редактирование книги' %}
+{% block title %}{{ heading }} — LibSys{% endblock %}
+{% block content %}
+<main class="container py-4">
+    <div class="col-lg-8">
+        <h1 class="h2 mb-4">{{ heading }}</h1>
+        <form method="post" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+            {% if creating %}{{ draw_field(form.book_id, min=1) }}{% endif %}
+            {{ draw_field(form.title) }}
+            {{ draw_field(form.authors, placeholder='Фамилия Имя Отчество') }}
+            {{ draw_field(form.publisher) }}
+            <div class="row">
+                <div class="col-sm-3">{{ draw_field(form.year, min=1) }}</div>
+                <div class="col-sm-3">{{ draw_field(form.pages, min=1) }}</div>
+                <div class="col-sm-3">{{ draw_field(form.illustrations, min=0) }}</div>
+                <div class="col-sm-3">{{ draw_field(form.price, min=0, step='0.01') }}</div>
+            </div>
+            {{ draw_field(form.description, rows=4) }}
+            {% if form.genres.choices %}{{ draw_field(form.genres, 'form-select', size=5) }}{% endif %}
+            {{ draw_field(form.cover, accept='.jpg,.jpeg,.png,.webp') }}
+            {{ draw_field(form.book_file, accept='.pdf,.epub,.fb2') }}
+            {{ draw_field(form.audio_file, accept='.mp3') }}
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                {% if can_manage_library %}
+                    <button type="submit" name="manage_holdings" value="1" class="btn btn-outline-primary">
+                        Сохранить и открыть размещение
+                    </button>
+                {% endif %}
+                <a class="btn btn-outline-secondary" href="{{ url_for('book_detail', book_id=book.id) if book else url_for('catalog') }}">Отмена</a>
+            </div>
+        </form>
+    </div>
+</main>
+{% endblock %}

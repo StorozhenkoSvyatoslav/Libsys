@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Чтение: {{ book.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0 bg-dark text-white" style="min-height: 100vh;">
+    <div class="container py-3 d-flex justify-content-between align-items-center border-bottom">
+        <h4>{{ book.title }}</h4>
+        <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn btn-light">← Закрыть</a>
+    </div>
+
+    <div class="container mt-4">
+        {% if file_ext == 'pdf' %}
+            <iframe src="{{ file_url }}" style="width:100%; height:85vh; border:none;" allowfullscreen></iframe>
+
+        {% else %}
+            <div class="text-center py-5">
+                <h3 class="mb-4">📖 Читать онлайн</h3>
+                <p class="lead">Поддержка EPUB/FB2 в разработке.</p>
+                <a href="{{ file_url }}" class="btn btn-success btn-lg">Скачать книгу</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

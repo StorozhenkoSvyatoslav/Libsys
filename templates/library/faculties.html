@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Факультеты — LibSys{% endblock %}
+{% block content %}
+<main class="container py-4">
+    <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-4">
+        <h1 class="h2 mb-0">Факультеты</h1>
+        {% if can_manage_library %}
+            <a class="btn btn-primary" href="{{ url_for('library.faculty_form') }}">Добавить факультет</a>
+        {% endif %}
+    </div>
+    <ul class="list-group">
+        {% for faculty in faculties %}
+        <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+            {{ faculty.name }}
+            {% if can_manage_library %}
+                <a class="btn btn-outline-primary btn-sm" href="{{ url_for('library.faculty_form', faculty_id=faculty.id) }}">Изменить</a>
+            {% endif %}
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted">Список факультетов пуст.</li>
+        {% endfor %}
+    </ul>
+</main>
+{% endblock %}

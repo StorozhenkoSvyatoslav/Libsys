@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Ошибка — LibSys{% endblock %}
+{% block content %}
+<main class="container py-5">
+    <h1 class="h2">Не удалось выполнить запрос</h1>
+    <p>{{ message }}</p>
+    <a class="btn btn-outline-primary" href="{{ url_for('catalog') }}">Вернуться в каталог</a>
+</main>
+{% endblock %}

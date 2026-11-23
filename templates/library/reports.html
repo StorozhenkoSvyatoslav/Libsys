@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Отчёты по фонду — LibSys{% endblock %}
+{% block content %}
+<main class="container py-4">
+    <h1 class="h2 mb-4">Отчёты по фонду</h1>
+    {% if books %}
+        <form method="get" class="row gy-3 align-items-end mb-4">
+            <div class="col-md-5">
+                <label for="book_id" class="form-label">Книга</label>
+                <select class="form-select" id="book_id" name="book_id" required>
+                    <option value="">Выберите книгу</option>
+                    {% for book in books %}
+                    <option value="{{ book.id }}" {% if book_id == book.id|string %}selected{% endif %}>{{ book.title }} · №{{ book.id }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label for="branch_id" class="form-label">Филиал</label>
+                <select class="form-select" id="branch_id" name="branch_id">
+                    <option value="">Все филиалы</option>
+                    {% for branch in branches %}
+                    <option value="{{ branch.id }}" {% if branch_id == branch.id|string %}selected{% endif %}>{{ branch.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2"><button class="btn btn-primary" type="submit">Рассчитать</button></div>
+        </form>
+    {% else %}
+        <p>В каталоге пока нет книг.</p>
+    {% endif %}
+    {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+    {% if result %}
+        <section class="card">
+            <div class="card-body">
+                <h2 class="h4"><a href="{{ url_for('book_detail', book_id=result.book.id) }}">{{ result.book.title }}</a></h2>
+                <p class="text-muted">{{ result.branch.name if result.branch else 'Все филиалы' }}</p>
+                <dl class="row">
+                    {% if result.branch %}
+                    <dt class="col-sm-8">Экземпляры в выбранном филиале</dt><dd class="col-sm-4">{{ result.copies }}</dd>
+                    {% endif %}
+                    <dt class="col-sm-8">Экземпляры по всем филиалам</dt><dd class="col-sm-4">{{ result.total_copies }}</dd>
+                    <dt class="col-sm-8">Факультеты, использующие книгу</dt><dd class="col-sm-4">{{ result.faculties|length }}</dd>
+                </dl>
+                {% if result.faculties %}
+                    <ul class="mb-0">
+                        {% for faculty in result.faculties %}<li>{{ faculty }}</li>{% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">Связей с факультетами нет.</p>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+</main>
+{% endblock %}

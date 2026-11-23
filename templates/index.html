@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Электронная библиотека</h1>
+
+    <!-- Форма поиска (Вариант 3) -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" id="search-form">
+                {{ form.hidden_tag() }}
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        {{ form.title.label(class="form-label") }}
+                        {{ form.title(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.author.label(class="form-label") }}
+                        {{ form.author(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.genres.label(class="form-label") }}
+                        {{ form.genres(class="form-control form-select", size="4", multiple=True) }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.years.label(class="form-label") }}
+                        {{ form.years(class="form-control form-select", size="4", multiple=True) }}
+                    </div>
+                    <div class="col-md-2">
+                        {{ form.pages_from.label(class="form-label") }}
+                        {{ form.pages_from(class="form-control") }}
+                    </div>
+                    <div class="col-md-2">
+                        {{ form.pages_to.label(class="form-label") }}
+                        {{ form.pages_to(class="form-control") }}
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Найти</button>
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">Сбросить фильтры</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Список книг -->
+    <h3>Результаты поиска ({{ pagination.total }} книг)</h3>
+
+    <div class="row">
+        {% for book in books %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <!-- Вместо book.cover_path -->
+                <!-- Вместо book.cover_path -->
+                {% if book.cover %}
+                <img src="{{ url_for('uploaded_file', filename=book.cover.filename) }}"
+                     class="card-img-top" alt="{{ book.title }}">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ book.title }}</h5>
+                    <p class="card-text">
+                        <strong>Автор:</strong> {{ book.display_authors }}<br>
+                        <strong>Год:</strong> {{ book.year }} |
+                        <strong>Страниц:</strong> {{ book.pages }}
+                    </p>
+                    <p class="card-text">
+                        <strong>Жанры:</strong>
+                        {{ book.genres|map(attribute='name')|join(', ') or 'Нет' }}
+                    </p>
+                    <div class="mt-2">
+                        <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn btn-info btn-sm">Просмотр</a>
+
+                        {% if can_manage_library %}
+                        <a href="{{ url_for('edit_book', book_id=book.id) }}" class="btn btn-warning btn-sm">Редактировать</a>
+                        {% endif %}
+
+                        {% if current_user.is_admin %}
+                        <button class="btn btn-danger btn-sm"
+                                onclick="showDeleteModal({{ book.id }}, '{{ book.title }}')">
+                            Удалить
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">По вашему запросу ничего не найдено.</div>
+        {% endfor %}
+    </div>
+
+    <!-- Пагинация с сохранением фильтров -->
+    {% if pagination.pages > 1 %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if pagination.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('index', page=pagination.prev_num, **current_filters) }}">← Предыдущая</a>
+            </li>
+            {% endif %}
+
+            <li class="page-item disabled"><a class="page-link">Страница {{ pagination.page }} из {{ pagination.pages }}</a></li>
+
+            {% if pagination.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('index', page=pagination.next_num, **current_filters) }}">Следующая →</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    <!-- Модальное окно удаления -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Удаление книги</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы уверены, что хотите удалить книгу <strong id="bookTitle"></strong>?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Нет</button>
+                <form id="deleteForm" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger">Да, удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showDeleteModal(bookId, title) {
+    document.getElementById('bookTitle').textContent = title;
+    document.getElementById('deleteForm').action = `/book/${bookId}/delete`;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script>
+</div>
+
+{% endblock %}

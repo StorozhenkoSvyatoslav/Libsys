@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+{% block title %}Профиль — {{ current_user.username }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Левая колонка -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body text-center p-5">
+                    {% if current_user.avatar_path %}
+                        <img src="{{ url_for('uploaded_file', filename=current_user.avatar_path) }}"
+                             class="rounded-circle mb-3" width="140" height="140" style="object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center mx-auto mb-3"
+                             style="width: 140px; height: 140px; font-size: 3.5rem; color: white;">
+                            {{ current_user.username[0].upper() }}
+                        </div>
+                    {% endif %}
+
+                    <h3 class="fw-bold">{{ current_user.username }}</h3>
+
+                    <!-- ПЛАШКА СО СТАТУСОМ -->
+                    <div class="mb-4">
+                        {% if current_user.role.name == 'ADMIN' %}
+                            <span class="badge bg-danger fs-5 px-4 py-2">👑 Администратор</span>
+                        {% elif current_user.role.name == 'AUTHOR' %}
+                            <span class="badge bg-success fs-5 px-4 py-2">✍️ Автор</span>
+                        {% elif current_user.role.name == 'USER' %}
+                            <span class="badge bg-secondary fs-5 px-4 py-2">👤 Читатель</span>
+                        {% else %}
+                            <span class="badge bg-secondary fs-5 px-4 py-2">👤 Пользователь</span>
+                        {% endif %}
+                    </div>
+
+                    <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-primary w-100">
+                        Редактировать профиль
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка -->
+        <div class="col-lg-8">
+
+            <!-- Подача заявки на автора -->
+            {% if pending_request %}
+
+            <div class="alert alert-info">
+                <strong>Заявка на статус автора отправлена</strong><br>
+                Ожидайте решения администратора.
+            </div>
+
+            {% elif current_user.role.name == 'USER' %}
+            <div class="card mb-4 border-primary">
+                <div class="card-body">
+                    <h5>Хотите стать автором?</h5>
+                    <p class="text-muted">Подайте заявку — администратор рассмотрит её в ближайшее время.</p>
+
+                    <form method="POST">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <textarea name="message"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Напишите, почему вы хотите стать автором..."></textarea>
+                        </div>
+
+                        <button type="submit"
+                                name="become_author"
+                                value="1"
+                                class="btn btn-success">
+                            Подать заявку на статус Автора
+                        </button>
+
+                    </form>
+                </div>
+            </div>
+<!--            {% elif pending_request %}-->
+<!--            <div class="alert alert-info">-->
+<!--                <strong>Заявка на статус автора отправлена</strong><br>-->
+<!--                Ожидайте решения администратора.-->
+<!--            </div>-->
+            {% endif %}
+
+            <!-- Мои публикации -->
+                        <!-- ==================== МОИ КНИГИ (для автора) ==================== -->
+            {% if user_books %}
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5>Мои публикации ({{ user_books|length }})</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for book in user_books %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                {% if book.cover_path %}
+                                <img src="{{ url_for('uploaded_file', filename=book.cover_path) }}"
+                                     class="card-img-top" style="height:180px; object-fit:cover;">
+                                {% endif %}
+                                <div class="card-body">
+                                    <h6>{{ book.title }}</h6>
+                                    <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn btn-sm btn-primary">Открыть</a>
+                                    <a href="{{ url_for('edit_book', book_id=book.id) }}" class="btn btn-sm btn-warning">Редактировать</a>
+                                    <form method="POST"
+                                          action="{{ url_for('delete_book', book_id=book.id) }}"
+                                          onsubmit="return confirm('Удалить книгу?')">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm">
+                                            Удалить
+                                        </button>
+
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            {% endif %}
+            {% if current_user.role.name == 'AUTHOR' or
+                  current_user.role.name == 'ADMIN' %}
+
+            <div class="card mb-4 border-success">
+                <div class="card-body">
+
+                    <h4>📚 Кабинет автора</h4>
+
+                    <p class="text-muted">
+                        Здесь вы можете публиковать новые книги и управлять уже опубликованными.
+                    </p>
+
+                    <a href="{{ url_for('add_book') }}"
+                       class="btn btn-success">
+
+                        ➕ Опубликовать новую книгу
+
+                    </a>
+
+                </div>
+            </div>
+
+            {% endif %}
+            {% if current_user.role.name == 'ADMIN' %}
+
+            <div class="card mb-4 border-warning">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">📝 Заявки на получение статуса автора</h5>
+                </div>
+
+                <div class="card-body">
+
+                    {% if admin_requests %}
+
+                        {% for request in admin_requests %}
+
+                        <div class="card mb-3">
+                            <div class="card-body">
+
+                                <h6>
+                                    Пользователь:
+                                    {{ request.user.username }}
+                                </h6>
+
+                                <p class="text-muted mb-2">
+                                    Дата:
+                                    {{ request.created_at.strftime('%d.%m.%Y %H:%M') }}
+                                </p>
+
+                                {% if request.message %}
+                                <div class="alert alert-light">
+                                    {{ request.message }}
+                                </div>
+                                {% endif %}
+
+                                <div class="d-flex gap-2">
+
+                                    <form method="POST"
+                                          action="{{ url_for('approve_author', request_id=request.id) }}">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <button type="submit"
+                                                class="btn btn-success btn-sm">
+
+                                            ✅ Одобрить
+                                        </button>
+
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{{ url_for('reject_author', request_id=request.id) }}">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm">
+
+                                            ❌ Отклонить
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                    <div class="alert alert-info">
+                        Нет активных заявок.
+                    </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+
+            {% endif %}
+            <!-- ==================== АДМИН: ВСЕ КНИГИ ==================== -->
+            {% if current_user.role.name == 'ADMIN' %}
+            <div class="card mb-4 border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5>📚 Все публикации на сайте ({{ all_books|length }})</h5>
+                </div>
+                <div class="card-body">
+                    {% if all_books %}
+                    <div class="row">
+                        {% for book in all_books %}
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card h-100">
+                                {% if book.cover_path %}
+                                    <img src="{{ url_for('uploaded_file', filename=book.cover_path) }}"
+                                         class="card-img-top" style="height: 180px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-light d-flex align-items-center justify-content-center" style="height: 180px;">
+                                        <span class="text-muted">Нет обложки</span>
+                                    </div>
+                                {% endif %}
+                                <div class="card-body">
+                                    <h6>{{ book.title }}</h6>
+                                    <p class="text-muted small">Автор: {{ book.author.username }}</p>
+                                    <div class="btn-group w-100">
+                                        <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn btn-outline-primary btn-sm">Просмотр</a>
+                                        <a href="{{ url_for('edit_book', book_id=book.id) }}" class="btn btn-warning btn-sm">Редактировать</a>
+                                        <form method="POST"
+                                          action="{{ url_for('delete_book', book_id=book.id) }}"
+                                          onsubmit="return confirm('Удалить книгу?')">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm">
+                                            Удалить
+                                        </button>
+
+                                    </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">Пока нет публикаций.</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <hr class="my-5">
+
+            <h3 class="mt-4 mb-3">❤️ Избранные книги</h3>
+
+            {% if favorites %}
+            <div class="row">
+                {% for favorite in favorites %}
+                <div class="col-md-4 mb-3">
+
+                    <div class="card h-100">
+
+                        {% if favorite.book.cover_image %}
+                        <img src="{{ url_for('static',
+                            filename='uploads/' + favorite.book.cover_image) }}"
+                             class="card-img-top"
+                             alt="{{ favorite.book.title }}">
+                        {% endif %}
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+                                {{ favorite.book.title }}
+                            </h5>
+
+                            <p class="card-text">
+                                {{ favorite.book.author.username }}
+                            </p>
+
+                            <a href="{{ url_for(
+                                'book_detail',
+                                book_id=favorite.book.id
+                            ) }}"
+                               class="btn btn-primary btn-sm">
+
+                                Открыть книгу
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+                {% endfor %}
+            </div>
+
+            {% else %}
+            <div class="alert alert-info">
+                У вас пока нет избранных книг.
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+            <!-- ==================== АДМИН: ВСЕ ПУБЛИКАЦИИ ==================== -->
+            {% if current_user.role.name == 'ADMIN' and all_books %}
+            <div class="card mb-4 border-danger">
+                <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                    <h5>📚 Все публикации на сайте ({{ all_books|length }})</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for book in all_books %}
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card h-100 shadow-sm">
+                                {% if book.cover_path %}
+                                    <img src="{{ url_for('uploaded_file', filename=book.cover_path) }}"
+                                         class="card-img-top" style="height: 180px; object-fit: cover;" alt="{{ book.title }}">
+                                {% else %}
+                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 180px;">
+                                        <span class="text-muted">Нет обложки</span>
+                                    </div>
+                                {% endif %}
+
+                                <div class="card-body d-flex flex-column">
+                                    <h6 class="card-title">{{ book.title }}</h6>
+                                    <p class="text-muted small">Автор: {{ book.author.username }}</p>
+                                    <p class="card-text flex-grow-1 small">{{ book.description|truncate(100) }}</p>
+
+                                    <div class="mt-auto btn-group">
+                                        <a href="{{ url_for('book_detail', book_id=book.id) }}"
+                                           class="btn btn-outline-primary btn-sm">Просмотр</a>
+                                        <a href="{{ url_for('admin_edit_book', book_id=book.id) }}"
+                                           class="btn btn-warning btn-sm">Редактировать</a>
+                                        <form method="POST" action="{{ url_for('admin_delete_book', book_id=book.id) }}"
+                                              style="display: inline;"
+                                              onsubmit="return confirm('Удалить книгу «{{ book.title }}»?')">
+                                            <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}

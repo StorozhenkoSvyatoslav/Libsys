@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_fields.html" import draw_field %}
+{% block title %}{{ title }} — LibSys{% endblock %}
+{% block content %}
+<main class="container py-4">
+    <div class="col-lg-7">
+        <h1 class="h2 mb-3">{{ title }}</h1>
+        {% if book %}<p class="text-muted">{{ book.title }}</p>{% endif %}
+        {% if needs_branch %}
+            <p>Чтобы добавить размещение, <a href="{{ url_for('library.branch_form') }}">создайте филиал</a>.</p>
+            <a class="btn btn-outline-secondary" href="{{ back }}">Назад</a>
+        {% else %}
+            <form method="post">
+                {{ form.hidden_tag() }}
+                {% for field in form if field.type != 'CSRFTokenField' %}
+                    {% if field.type == 'SelectMultipleField' %}
+                        {% if field.choices or field.errors %}
+                            {{ draw_field(field, 'form-select', size=5) }}
+                            <p class="small text-muted">Для выбора нескольких факультетов удерживайте Ctrl или ⌘.</p>
+                        {% else %}
+                            <p>Чтобы связать книгу с факультетом, <a href="{{ url_for('library.faculty_form') }}">создайте факультет</a>.</p>
+                        {% endif %}
+                    {% elif field.type == 'SelectField' %}
+                        {{ draw_field(field, 'form-select') }}
+                    {% elif field.type == 'IntegerField' %}
+                        {{ draw_field(field, min=0) }}
+                    {% else %}
+                        {{ draw_field(field) }}
+                    {% endif %}
+                {% endfor %}
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <a class="btn btn-outline-secondary ms-2" href="{{ back }}">Отмена</a>
+            </form>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

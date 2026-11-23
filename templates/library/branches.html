@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Филиалы — LibSys{% endblock %}
+{% block content %}
+<main class="container py-4">
+    <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-4">
+        <h1 class="h2 mb-0">Филиалы</h1>
+        {% if can_manage_library %}
+            <a class="btn btn-primary" href="{{ url_for('library.branch_form') }}">Добавить филиал</a>
+        {% endif %}
+    </div>
+    {% if branches %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr>
+                    <th scope="col">Название</th><th scope="col">Адрес</th><th scope="col">Контакты</th>
+                    {% if can_manage_library %}<th scope="col">Действия</th>{% endif %}
+                </tr></thead>
+                <tbody>
+                    {% for branch in branches %}
+                    <tr>
+                        <th scope="row"><a href="{{ url_for('catalog', branch_id=branch.id) }}">{{ branch.name }}</a></th>
+                        <td>{{ branch.address or '—' }}</td>
+                        <td>{{ branch.contacts or '—' }}</td>
+                        {% if can_manage_library %}
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('library.branch_form', branch_id=branch.id) }}">Изменить</a>
+                                    <form method="post" action="{{ url_for('library.delete_branch', branch_id=branch.id) }}" onsubmit="return confirm('Удалить филиал?')">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="btn btn-outline-danger btn-sm" type="submit">Удалить</button>
+                                    </form>
+                                </div>
+                            </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-muted">Список филиалов пуст.</p>
+    {% endif %}
+</main>
+{% endblock %}

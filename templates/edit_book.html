@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Редактирование — {{ book.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h2 class="mb-4">✏️ Редактирование книги</h2>
+            <a href="{{ url_for('profile') }}" class="btn btn-secondary mb-3">← Назад в профиль</a>
+
+            <div class="card shadow">
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <!-- CSRF токен (правильный способ) -->
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+
+                        <div class="mb-3">
+                            <label class="form-label">Название книги</label>
+                            <input type="text" name="title" class="form-control"
+                                   value="{{ book.title }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Описание</label>
+                            <textarea name="description" class="form-control" rows="5">{{ book.description or '' }}</textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Категория</label>
+                            <select name="category_id" class="form-select">
+                                <option value="">Без категории</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}"
+                                        {% if cat.id == book.category_id %}selected{% endif %}>
+                                    {{ cat.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Обложка -->
+                        <div class="mb-3">
+                            <label class="form-label">Обложка</label>
+                            {% if book.cover_path %}
+                                <div class="mb-2">
+                                    <img src="{{ url_for('uploaded_file', filename=book.cover_path) }}"
+                                         class="img-thumbnail" style="max-height: 180px;" alt="Обложка">
+                                </div>
+                            {% endif %}
+                            <input type="file" name="cover" class="form-control" accept="image/*">
+                            <small class="text-muted">Оставьте пустым, чтобы не менять</small>
+                        </div>
+
+                        <!-- Файл книги -->
+                        <div class="mb-3">
+                            <label class="form-label">Файл книги</label>
+                            {% if book.file_path %}
+                                <p class="small text-success">Текущий: {{ book.file_path.split('/')[-1] }}</p>
+                            {% endif %}
+                            <input type="file" name="book_file" class="form-control">
+                            <small class="text-muted">Оставьте пустым, чтобы не менять</small>
+                        </div>
+
+                        <!-- Аудио -->
+                        <div class="mb-3">
+                            <label class="form-label">Аудиокнига</label>
+                            {% if book.audio_path %}
+                                <p class="small text-success">Текущий: {{ book.audio_path.split('/')[-1] }}</p>
+                            {% endif %}
+                            <input type="file" name="audio" class="form-control" accept="audio/*">
+                            <small class="text-muted">Оставьте пустым, чтобы не менять</small>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">💾 Сохранить изменения</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

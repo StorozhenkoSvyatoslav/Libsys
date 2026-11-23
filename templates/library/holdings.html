@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Размещение книги — LibSys{% endblock %}
+{% block content %}
+<main class="container py-4">
+    <a href="{{ url_for('book_detail', book_id=book.id) }}">Вернуться к книге</a>
+    <div class="d-flex flex-wrap gap-3 align-items-start justify-content-between mt-3 mb-4">
+        <div>
+            <h1 class="h2 mb-1">{{ book.title }}</h1>
+            <p class="text-muted mb-0">Экземпляров по всем филиалам: {{ holdings | sum(attribute='copies') }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary" href="{{ url_for('library.reports', book_id=book.id) }}">Отчёт</a>
+            {% if can_manage_library %}
+                <a class="btn btn-primary" href="{{ url_for('library.holding_form', book_id=book.id) }}">Добавить размещение</a>
+            {% endif %}
+        </div>
+    </div>
+    {% if holdings %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr>
+                    <th scope="col">Филиал</th><th scope="col">Экземпляры</th>
+                    <th scope="col">Выдачи студентам</th><th scope="col">Факультеты</th>
+                    {% if can_manage_library %}<th scope="col">Действия</th>{% endif %}
+                </tr></thead>
+                <tbody>
+                    {% for holding in holdings %}
+                    <tr>
+                        <th scope="row">{{ holding.branch.name }}</th>
+                        <td>{{ holding.copies }}</td>
+                        <td>{{ holding.student_loans }}</td>
+                        <td>{{ holding.faculties | map(attribute='name') | join(', ') or '—' }}</td>
+                        {% if can_manage_library %}
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('library.holding_form', book_id=book.id, holding_id=holding.id) }}">Изменить</a>
+                                    <form method="post" action="{{ url_for('library.delete_holding', book_id=book.id, holding_id=holding.id) }}" onsubmit="return confirm('Удалить размещение книги в этом филиале?')">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="btn btn-outline-danger btn-sm" type="submit">Удалить</button>
+                                    </form>
+                                </div>
+                            </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-muted">У книги пока нет размещений.</p>
+    {% endif %}
+</main>
+{% endblock %}

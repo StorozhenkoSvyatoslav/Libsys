@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Каталог — LibSys{% endblock %}
+{% block content %}
+<main class="container py-4">
+    <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-4">
+        <h1 class="h2 mb-0">Каталог книг</h1>
+        {% if can_manage_library %}
+            <a class="btn btn-primary" href="{{ url_for('add_book') }}">Добавить книгу</a>
+        {% endif %}
+    </div>
+    <form method="get" class="row gy-3 mb-4">
+        <div class="col-sm-6 col-lg">
+            <label for="filter-q" class="form-label">Поиск</label>
+            <input id="filter-q" type="search" name="q" class="form-control" value="{{ filters.q }}">
+        </div>
+        <div class="col-sm-6 col-lg">
+            <label for="filter-author" class="form-label">Автор</label>
+            <input id="filter-author" type="search" name="author" class="form-control" value="{{ filters.author }}">
+        </div>
+        <div class="col-sm-6 col-lg">
+            <label for="filter-publisher" class="form-label">Издательство</label>
+            <input id="filter-publisher" type="search" name="publisher" class="form-control" value="{{ filters.publisher }}">
+        </div>
+        <div class="col-sm-6 col-lg-auto">
+            <label for="filter-year" class="form-label">Год издания</label>
+            <input id="filter-year" type="number" name="year" min="1" max="9999" class="form-control" value="{{ filters.year }}">
+        </div>
+        {% if current_user.is_authenticated %}
+            <div class="col-sm-6 col-lg">
+                <label for="filter-branch" class="form-label">Филиал</label>
+                <select id="filter-branch" name="branch_id" class="form-select">
+                    <option value="">Все филиалы</option>
+                    {% for branch in branches %}
+                        <option value="{{ branch.id }}" {% if filters.branch_id == branch.id|string %}selected{% endif %}>{{ branch.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endif %}
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Найти</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('catalog') }}">Сбросить</a>
+        </div>
+    </form>
+    <div class="row">
+        {% for book in books %}
+        <div class="col-sm-6 col-md-4 col-lg-3 mb-4">
+            <article class="book-card h-100 bg-white">
+                {% if book.cover %}
+                    <img src="{{ url_for('uploaded_file', filename=book.cover.filename) }}" class="book-cover w-100" alt="">
+                {% endif %}
+                <div class="p-3">
+                    <h2 class="h6 fw-bold">{{ book.title }}</h2>
+                    <p class="text-muted small mb-2">{{ book.display_authors }}</p>
+                    <p class="small">{{ book.year }}{% if book.publisher %} · {{ book.publisher }}{% endif %}</p>
+                    <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn btn-outline-primary">Открыть книгу</a>
+                </div>
+            </article>
+        </div>
+        {% else %}
+            <p class="text-muted">По этим условиям книги не найдены.</p>
+        {% endfor %}
+    </div>
+    {% if pagination.pages > 1 %}
+        <nav class="d-flex align-items-center gap-3" aria-label="Страницы каталога">
+            {% if pagination.has_prev %}
+                <a class="btn btn-outline-secondary" href="{{ url_for('catalog', page=pagination.prev_num, **filters) }}">Назад</a>
+            {% endif %}
+            <span>Страница {{ pagination.page }} из {{ pagination.pages }}</span>
+            {% if pagination.has_next %}
+                <a class="btn btn-outline-secondary" href="{{ url_for('catalog', page=pagination.next_num, **filters) }}">Далее</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</main>
+{% endblock %}
