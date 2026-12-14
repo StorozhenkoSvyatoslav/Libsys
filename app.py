@@ -5,7 +5,7 @@ from flask_login import LoginManager, login_required, current_user
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import configure_mappers, joinedload
 
 from config import Config
 from models import db, User, Book, Branch, Category, Review, Favorite, VerificationRequest, Role, Cover
@@ -25,6 +25,7 @@ if not app.secret_key:
     app.secret_key = instance_secret(app.instance_path)
 csrf = CSRFProtect(app)
 db.init_app(app)
+configure_mappers()
 configure_database(app)
 register_commands(app)
 login_manager = LoginManager()
