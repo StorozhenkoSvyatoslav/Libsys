@@ -140,7 +140,7 @@ def catalog():
         publisher=filters['publisher'],
         year=year,
         branch_id=branch.id if branch else None,
-        search=filters['q'],
+        search='',
     )
     pagination = db.paginate(query.order_by(Book.created_at.desc(), Book.id.desc()), per_page=20, error_out=False)
     return render_template(
