@@ -16,8 +16,8 @@ def markdown_to_html(text):
 
 
 def get_file_md5(file_stream):
-    """Вычисление MD5 хэша файла"""
-    hash_md5 = hashlib.md5()
+    """Вычислить совместимый с базой идентификатор для поиска дубликатов обложек."""
+    hash_md5 = hashlib.md5(usedforsecurity=False)
     for chunk in iter(lambda: file_stream.read(4096), b""):
         hash_md5.update(chunk)
     file_stream.seek(0)  # Возвращаем указатель в начало
