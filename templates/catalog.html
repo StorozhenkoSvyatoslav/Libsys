@@ -41,6 +41,7 @@
             <a class="btn btn-outline-secondary" href="{{ url_for('catalog') }}">Сбросить</a>
         </div>
     </form>
+    <p class="text-muted mb-3">Найдено книг: <strong id="catalog-total">{{ pagination.total }}</strong></p>
     <div class="row">
         {% for book in books %}
         <div class="col-sm-6 col-md-4 col-lg-3 mb-4">
