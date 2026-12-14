@@ -14,6 +14,7 @@ from auth import auth
 from forms import SearchForm, ProfileForm, BookForm, MAX_INTEGER
 from library import EDIT_ROLES, LibraryError, books_query, find_record, library, library_permissions, named_records, require_roles
 from setup_db import configure_database, initialize_database, instance_secret, register_commands
+from db.manage import schema_status
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -147,6 +148,17 @@ def catalog():
         'catalog.html', books=pagination.items, pagination=pagination, filters=filters,
         branches=named_records(Branch) if current_user.is_authenticated else [],
     )
+
+
+@app.get('/api/library-notices')
+def library_notices():
+    notices = db.session.execute(db.text('SELECT id, title FROM library_notice ORDER BY id')).mappings()
+    return jsonify([dict(notice) for notice in notices])
+
+
+@app.get('/health/schema')
+def installed_schema():
+    return jsonify(schema_status(db.engine.url.database))
 
 
 @app.route('/uploads/<path:filename>')
