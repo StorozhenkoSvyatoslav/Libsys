@@ -129,3 +129,4 @@ CREATE TABLE verification_request (
 	FOREIGN KEY(reviewed_by) REFERENCES user (id)
 );
 CREATE INDEX ix_holding_branch_id ON holding (branch_id);
+CREATE INDEX ix_library_notice_title ON library_notice (title);
